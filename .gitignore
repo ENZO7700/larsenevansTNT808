@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+vendor/
+.pnpm-store/
+
+# Build
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Logs & coverage
+logs/
+*.log
+coverage/
+.nyc_output/
+
+# Docker volumes (local)
+data/postgres/
+data/redis/
+
+# Test artifacts
+agents/wordpress/.phpunit.cache/
+agents/wordpress/phpunit.xml.bak
+
+# OS
+Thumbs.db
+.vercel
+
+.env.vercel
+.vercel/
+
+# Cursor workspace scratch (nested empty git)
+Bez názvu/

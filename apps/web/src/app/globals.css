@@ -1,0 +1,164 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Liquid Black Carbon */
+  --background: 240 10% 2.5%;
+  --foreground: 210 20% 96%;
+  --card: 240 8% 7%;
+  --card-foreground: 210 20% 96%;
+  --primary: 162 100% 45%;
+  --primary-foreground: 240 10% 4%;
+  --secondary: 220 12% 14%;
+  --secondary-foreground: 210 15% 88%;
+  --muted: 220 10% 12%;
+  --muted-foreground: 220 12% 62%;
+  --accent: 220 14% 16%;
+  --accent-foreground: 210 20% 96%;
+  --destructive: 0 78% 52%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 100% / 0.06;
+  --input: 0 0% 100% / 0.08;
+  --ring: 162 100% 45%;
+  --radius: 1.125rem;
+  --steel: 220 14% 60%;
+  --carbon-glow: 0 0% 100%;
+  --surface: rgba(16, 16, 20, 0.72);
+  --edge: rgba(255, 255, 255, 0.06);
+  --emerald: #00e5a0;
+  --cyan-carbon: #2dd4bf;
+  --steel-hex: #8b95a8;
+}
+
+* {
+  @apply border-border;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply text-foreground antialiased;
+  font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+  background-color: #050507;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 229, 160, 0.07), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(45, 212, 191, 0.04), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 0% 100%, rgba(139, 149, 168, 0.05), transparent 45%),
+    linear-gradient(180deg, #050507 0%, #0a0a0c 50%, #060608 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Carbon micro-texture (noise) */
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+@layer utilities {
+  .surface-glass {
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--edge);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+      0 12px 40px -12px rgba(0, 0, 0, 0.65),
+      0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .surface-glow {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+      0 0 24px -4px rgba(0, 229, 160, 0.12),
+      0 16px 48px -16px rgba(0, 0, 0, 0.7);
+  }
+
+  .edge-specular {
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+      0 -1px 0 0 rgba(0, 0, 0, 0.35) inset;
+  }
+
+  .text-steel {
+    color: var(--steel-hex);
+  }
+
+  .label-caps {
+    @apply text-[11px] font-medium uppercase tracking-[0.14em];
+    color: var(--steel-hex);
+  }
+
+  .motion-spring {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease-out,
+      background-color 220ms ease-out;
+  }
+
+  .hover-lift:hover {
+    transform: scale(1.01);
+  }
+
+  .orb-login {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(0, 229, 160, 0.22) 0%,
+      rgba(45, 212, 191, 0.08) 35%,
+      transparent 70%
+    );
+    filter: blur(40px);
+    animation: orb-drift 12s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes orb-drift {
+    0% {
+      transform: translate(-12%, -8%) scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate(18%, 14%) scale(1.15);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-up {
+    animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-up-delay {
+    animation: fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+}

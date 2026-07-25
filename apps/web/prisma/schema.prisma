@@ -1,0 +1,356 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  owner
+  admin
+  analyst
+  viewer
+  readonly
+}
+
+enum ScanProfile {
+  quick
+  standard
+  deep
+}
+
+enum ScanJobStatus {
+  queued
+  assigned
+  running
+  enriching
+  triaging
+  completed
+  failed
+  cancelled
+  partial
+}
+
+enum EvidenceStatus {
+  planned
+  verified
+  failed
+  unavailable
+  not_checked
+}
+
+enum Verdict {
+  informational
+  suspicious
+  high_risk
+  confirmed_malicious
+}
+
+enum FindingReviewState {
+  new
+  investigating
+  benign
+  accepted_risk
+  remediation_pending
+  resolved
+}
+
+enum ProviderLicenseMode {
+  disabled
+  community
+  commercial
+}
+
+enum AgentJobType {
+  scan
+  quarantine_apply
+  quarantine_restore
+}
+
+enum SiteOperationalMode {
+  report_only
+  normal
+  maintenance
+}
+
+enum QuarantineStatus {
+  pending_approval
+  approved
+  applied
+  conflict
+  restore_pending
+  restored
+  failed
+  cancelled
+}
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users              User[]
+  sites              Site[]
+  scanJobs           ScanJob[]
+  findings           Finding[]
+  auditLogs          AuditLog[]
+  providerCaches     ProviderCache[]
+  quarantineRecords  QuarantineRecord[]
+  agentJobs          AgentJob[]
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  email        String
+  passwordHash String
+  role         Role     @default(analyst)
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model Site {
+  id                 String              @id @default(uuid()) @db.Uuid
+  tenantId           String              @db.Uuid
+  name               String
+  siteUrl            String?
+  siteSecretHash     String?
+  siteSecretEnc      String?
+  agentVersion       String?
+  phpVersion         String?
+  wordpressVersion   String?
+  lastHeartbeatAt    DateTime?
+  lastScanAt         DateTime?
+  operationalMode    SiteOperationalMode @default(report_only)
+  pairingCodeHash    String?
+  pairingExpiresAt   DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  scanJobs          ScanJob[]
+  findings          Finding[]
+  agentJobs         AgentJob[]
+  nonces            AgentNonce[]
+  quarantineRecords QuarantineRecord[]
+
+  @@index([tenantId])
+}
+
+model AgentNonce {
+  id        String   @id @default(uuid()) @db.Uuid
+  siteId    String   @db.Uuid
+  nonce     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, nonce])
+  @@index([expiresAt])
+}
+
+model ScanJob {
+  id           String        @id @default(uuid()) @db.Uuid
+  tenantId     String        @db.Uuid
+  siteId       String        @db.Uuid
+  profile      ScanProfile   @default(standard)
+  status       ScanJobStatus @default(queued)
+  rulesVersion String        @default("1.0.0")
+  createdById  String?       @db.Uuid
+  assignedAt   DateTime?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  checkpoint   Json?
+  errorMessage String?
+  fileCount    Int?
+  findingCount Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site     Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  findings Finding[]
+  events   JobEvent[]
+  agentJobs AgentJob[]
+
+  @@index([tenantId, siteId])
+  @@index([siteId, status])
+}
+
+model JobEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  scanJobId      String   @db.Uuid
+  eventType      String
+  message        String?
+  progress       Json?
+  checkpoint     Json?
+  idempotencyKey String
+  occurredAt     DateTime
+  createdAt      DateTime @default(now())
+
+  scanJob ScanJob @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+
+  @@unique([scanJobId, idempotencyKey])
+  @@index([scanJobId, occurredAt])
+}
+
+model Finding {
+  id               String             @id @default(uuid()) @db.Uuid
+  tenantId         String             @db.Uuid
+  siteId           String             @db.Uuid
+  scanJobId        String             @db.Uuid
+  clientFindingKey String
+  relativePath     String
+  sha256           String?
+  previousSha256   String?
+  fileSize         Int?
+  mtimeMs          BigInt?
+  category         String?
+  verdict          Verdict            @default(suspicious)
+  reviewState      FindingReviewState @default(new)
+  reviewReason     String?
+  score            Float?
+  evidence         Json
+  snippetRedacted  String?
+  aiTriage         Json?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site              Site               @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scanJob           ScanJob            @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+  providerVerdicts  ProviderVerdictRow[]
+  quarantineRecords QuarantineRecord[]
+
+  @@unique([scanJobId, clientFindingKey])
+  @@index([tenantId, siteId, reviewState])
+  @@index([siteId, verdict])
+}
+
+model ProviderVerdictRow {
+  id              String              @id @default(uuid()) @db.Uuid
+  findingId       String              @db.Uuid
+  provider        String
+  observable      String
+  hash            String?
+  verdict         String
+  confidence      Float?
+  labels          Json?
+  observedAt      DateTime?
+  expiresAt       DateTime?
+  licenseMode     ProviderLicenseMode
+  sourceReference String?
+  rawDigest       String?
+  status          EvidenceStatus      @default(not_checked)
+  createdAt       DateTime            @default(now())
+
+  finding Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([findingId, provider])
+  @@unique([findingId, provider, observable])
+}
+
+model ProviderCache {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  provider  String
+  cacheKey  String
+  payload   Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, provider, cacheKey])
+  @@index([expiresAt])
+}
+
+model AgentJob {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenantId    String       @db.Uuid
+  siteId      String       @db.Uuid
+  type        AgentJobType
+  payload     Json
+  status      String       @default("queued")
+  scanJobId   String?      @db.Uuid
+  createdAt   DateTime     @default(now())
+  assignedAt  DateTime?
+  completedAt DateTime?
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site    Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scanJob ScanJob? @relation(fields: [scanJobId], references: [id], onDelete: SetNull)
+
+  @@index([siteId, status, createdAt])
+  @@index([tenantId])
+}
+
+model QuarantineRecord {
+  id                 String           @id @default(uuid()) @db.Uuid
+  tenantId           String           @db.Uuid
+  siteId             String           @db.Uuid
+  findingId          String           @db.Uuid
+  relativePath       String
+  expectedSha256     String
+  actualSha256       String?
+  status             QuarantineStatus @default(pending_approval)
+  reason             String?
+  approvedById       String?          @db.Uuid
+  approvedAt         DateTime?
+  appliedAt          DateTime?
+  restoredAt         DateTime?
+  conflictNote       String?
+  quarantineToken    String?
+  agentJobId         String?          @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site    Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  finding Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, siteId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  actorType  String
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  requestId  String?
+  before     Json?
+  after      Json?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([targetType, targetId])
+}
+
+model IdempotencyKey {
+  id        String   @id @default(uuid()) @db.Uuid
+  scope     String
+  key       String
+  response  Json?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@unique([scope, key])
+  @@index([expiresAt])
+}

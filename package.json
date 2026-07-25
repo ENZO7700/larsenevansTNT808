@@ -1,0 +1,31 @@
+{
+  "name": "leavs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Larsen Evans Remote Antivirus — multi-tenant WordPress security control plane",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "dev": "pnpm --parallel -r --filter @leavs/web --filter @leavs/worker run dev",
+    "dev:web": "pnpm --filter @leavs/web dev",
+    "dev:worker": "pnpm --filter @leavs/worker dev",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "db:generate": "pnpm --filter @leavs/web db:generate",
+    "db:migrate": "pnpm --filter @leavs/web db:migrate",
+    "db:push": "pnpm --filter @leavs/web db:push",
+    "agent:lint": "cd agents/wordpress && composer lint",
+    "agent:test": "cd agents/wordpress && composer test",
+    "agent:audit": "cd agents/wordpress && composer security-audit || true",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node (contracts + web + worker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Secret scan (basic)
+        run: |
+          if rg -n --hidden --glob '!.git/**' \
+            -e 'sk-[a-zA-Z0-9]{20,}' \
+            -e 'MISTRAL_API_KEY=.+' \
+            -e 'BEGIN (RSA |OPENSSH )?PRIVATE KEY' \
+            --glob '!**/.env.example' \
+            --glob '!**/fixtures/**' \
+            . ; then
+            echo "Possible secrets found in repo"
+            exit 1
+          fi
+          echo "Basic secret scan passed"
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+        env:
+          DATABASE_URL: postgresql://leavs:leavs@localhost:5432/leavs
+          REDIS_URL: redis://localhost:6379
+          SESSION_SECRET: ci-session-secret-at-least-32-characters
+          ENCRYPTION_MASTER_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          PUBLIC_BASE_URL: http://localhost:3000
+          MISTRAL_API_KEY: ""
+          MISTRAL_MODEL: mistral-small-latest
+
+  agent:
+    name: WordPress agent (PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      - name: Install agent deps
+        working-directory: agents/wordpress
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Lint
+        working-directory: agents/wordpress
+        run: composer lint
+
+      - name: Test
+        working-directory: agents/wordpress
+        run: composer test
+
+      - name: Audit
+        working-directory: agents/wordpress
+        run: composer audit || true
