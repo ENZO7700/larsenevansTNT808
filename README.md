@@ -1,5 +1,7 @@
 # LEAVS — Larsen Evans Remote Antivirus
 
+[![CI](https://github.com/ENZO7700/larsenevansTNT808/actions/workflows/ci.yml/badge.svg)](https://github.com/ENZO7700/larsenevansTNT808/actions/workflows/ci.yml)
+
 Centrálne riadený bezpečnostný systém pre WordPress fleety.
 
 **Zásada:** deterministická detekcia rozhoduje · AI vysvetľuje · človek schvaľuje zásah.
@@ -74,6 +76,8 @@ pnpm agent:lint
 pnpm agent:test
 pnpm docker:up      # full stack
 ```
+
+CI details (required checks, local parity): [`docs/CI.md`](docs/CI.md).
 
 ## Bezpečnostné invarianty (skrátene)
 

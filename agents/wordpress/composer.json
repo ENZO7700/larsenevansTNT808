@@ -22,7 +22,7 @@
     }
   },
   "scripts": {
-    "lint": "php -l leavs-agent.php && find src tests -name '*.php' -print0 | xargs -0 -n1 php -l",
+    "lint": "php -l leavs-agent.php && find src tests -name '*.php' ! -path 'tests/fixtures/*' -print0 | xargs -0 -n1 php -l",
     "test": "phpunit",
     "stan": "phpstan analyse src --level=5",
     "security-audit": "composer audit"
