@@ -3,8 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Neon / Vercel: pooled URL for app runtime; unpooled for migrate deploy
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum Role {

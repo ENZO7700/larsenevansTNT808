@@ -18,6 +18,7 @@
     "test": "pnpm prepare:ci && pnpm --filter \"@leavs/*\" run test",
     "db:generate": "pnpm --filter @leavs/web db:generate",
     "db:migrate": "pnpm --filter @leavs/web db:migrate",
+    "db:migrate:dev": "pnpm --filter @leavs/web db:migrate:dev",
     "db:push": "pnpm --filter @leavs/web db:push",
     "agent:lint": "cd agents/wordpress && composer lint",
     "agent:test": "cd agents/wordpress && composer test",
