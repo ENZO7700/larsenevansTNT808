@@ -22,6 +22,13 @@ See [`docs/E2E.md`](E2E.md) — `pnpm e2e` for the inert-fixture API path.
 
 See [`docs/MOBILE.md`](MOBILE.md). Installable PWA caches the **app shell** only; live dashboard data requires network. Set `SUPPORT_EMAIL` for privacy/terms contact links.
 
+### Vercel production notes
+
+- Web deploys on Vercel; the BullMQ **worker is not** a Vercel serverless process.
+- If `REDIS_URL` is unreachable from Vercel (e.g. still `localhost`) or `INLINE_NOTIFICATIONS=1`, notification delivery runs **inline** in the web app (signed webhooks still work). Enrichment is skipped until a hosted Redis + worker are connected.
+- Preferred: Marketplace Redis / Upstash (`rediss://…`) + a long-lived worker (`pnpm dev:worker` or Docker) sharing the same `REDIS_URL`.
+- Health: `GET /api/health` reports `db`, `redis` (`ok`|`skipped`|`error`), and `notifications` mode.
+
 ## Pair a WordPress site
 
 1. Dashboard → Sites → Create site → Issue pairing code
