@@ -95,6 +95,8 @@ Pozri implementáciu v kóde a súvisiace dokumenty:
 - `apps/web` — control plane
 - `apps/worker` — enrichment a Mistral triáž
 
+**Multi-source / iCloud (S0+):** [`docs/BLUEPRINT_CLOUD_SOURCES.md`](docs/BLUEPRINT_CLOUD_SOURCES.md) — Source Adapter model; WordPress ostáva `Site`, cloud endpointy idú cez additive `Source`.
+
 ## Implementačná roadmapa (stav)
 
 | Fáza | Obsah | Stav v repo |

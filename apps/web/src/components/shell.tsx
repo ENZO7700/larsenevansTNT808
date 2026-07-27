@@ -10,6 +10,7 @@ const nav = [
   { href: "/dashboard/findings", label: "Findings" },
   { href: "/dashboard/jobs", label: "Scan jobs" },
   { href: "/dashboard/sites", label: "Sites" },
+  { href: "/dashboard/sources", label: "Sources" },
   { href: "/dashboard/audit", label: "Audit" },
 ];
 

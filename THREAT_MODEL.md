@@ -20,6 +20,7 @@ quarantine, and Mistral triage mitigations are tracked below.
 
 - Operator browser to the public control plane.
 - WordPress agent to the agent API over outbound HTTPS.
+- Endpoint agents (future macOS/iOS) to the agent API over outbound HTTPS — same HMAC pattern; they only read **local** File Provider mirrors (e.g. iCloud Drive on device), not Apple’s server-side iCloud APIs for third-party full-drive scan.
 - Control plane and worker to PostgreSQL and Redis on an internal network.
 - Worker to external threat-intelligence and Mistral APIs.
 - WordPress agent to the local filesystem and optional local scanners.

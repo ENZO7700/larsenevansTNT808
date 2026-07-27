@@ -4,3 +4,4 @@ export * from "./agent.js";
 export * from "./api.js";
 export * from "./hmac.js";
 export * from "./redaction.js";
+export * from "./sources.js";

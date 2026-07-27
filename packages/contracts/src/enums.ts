@@ -73,6 +73,10 @@ export const AgentJobTypeSchema = z.enum([
   "scan",
   "quarantine_apply",
   "quarantine_restore",
+  // Multi-source endpoint agents (S1+) — payloads in sources.ts
+  "source_scan",
+  "source_quarantine_apply",
+  "source_quarantine_restore",
 ]);
 export type AgentJobType = z.infer<typeof AgentJobTypeSchema>;
 
@@ -82,6 +86,34 @@ export const SiteOperationalModeSchema = z.enum([
   "maintenance",
 ]);
 export type SiteOperationalMode = z.infer<typeof SiteOperationalModeSchema>;
+
+/** Non-WP sources use the same operational modes as sites. */
+export const SourceOperationalModeSchema = SiteOperationalModeSchema;
+export type SourceOperationalMode = SiteOperationalMode;
+
+/**
+ * Source kinds. `wordpress` remains the Site entity in S0;
+ * `icloud_drive` uses the additive Source model.
+ * Reserved for later: onedrive, google_drive, s3, local_fs, nas.
+ */
+export const SourceKindSchema = z.enum(["wordpress", "icloud_drive"]);
+export type SourceKind = z.infer<typeof SourceKindSchema>;
+
+export const EndpointAgentTypeSchema = z.enum([
+  "wordpress_php",
+  "macos_native",
+  "ios_native",
+]);
+export type EndpointAgentType = z.infer<typeof EndpointAgentTypeSchema>;
+
+export const IcloudSyncModeSchema = z.enum([
+  "local_only",
+  "include_evicted_placeholders",
+]);
+export type IcloudSyncMode = z.infer<typeof IcloudSyncModeSchema>;
+
+export const IcloudPlatformSchema = z.enum(["macos", "ios", "ipados"]);
+export type IcloudPlatform = z.infer<typeof IcloudPlatformSchema>;
 
 export const IntegrityIssueKindSchema = z.enum([
   "missing",
