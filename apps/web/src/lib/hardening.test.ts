@@ -8,16 +8,26 @@ import { getEnv } from "./env";
 
 const prisma = new PrismaClient();
 
+/**
+ * CI sets a dummy DATABASE_URL for prisma generate / build but has no Postgres.
+ * DB-backed hardening tests run locally (or when RUN_DB_TESTS=1 with a real DB).
+ */
 function skipIfNoDb() {
+  if (process.env.CI === "true" && process.env.RUN_DB_TESTS !== "1") {
+    return true;
+  }
   return !process.env.DATABASE_URL || !process.env.ENCRYPTION_MASTER_KEY;
 }
 
+function skipDbReason() {
+  if (process.env.CI === "true" && process.env.RUN_DB_TESTS !== "1") {
+    return "CI has no live Postgres (set RUN_DB_TESTS=1 to enable)";
+  }
+  return "DATABASE_URL / ENCRYPTION_MASTER_KEY not configured";
+}
+
 describe("hardening rbac and quarantine", () => {
-  it("readonly user cannot be confused with mutation roles", async (t) => {
-    if (skipIfNoDb()) {
-      t.skip("DATABASE_URL not configured");
-      return;
-    }
+  it("readonly user cannot be confused with mutation roles", async () => {
     const { MUTATION_ROLES, canMutate, canAdmin } = await import("./auth");
     assert.equal(canMutate("readonly"), false);
     assert.equal(canMutate("viewer"), false);
@@ -29,7 +39,7 @@ describe("hardening rbac and quarantine", () => {
 
   it("creates readonly user and documents quarantine would be forbidden by role gate", async (t) => {
     if (skipIfNoDb()) {
-      t.skip("DATABASE_URL not configured");
+      t.skip(skipDbReason());
       return;
     }
     const tenant = await prisma.tenant.create({
@@ -52,7 +62,7 @@ describe("hardening rbac and quarantine", () => {
 
   it("rejects HMAC replay via unique nonce", async (t) => {
     if (skipIfNoDb()) {
-      t.skip("DATABASE_URL not configured");
+      t.skip(skipDbReason());
       return;
     }
     const env = getEnv();
@@ -86,7 +96,7 @@ describe("hardening rbac and quarantine", () => {
 
   it("cross-tenant finding lookup returns null", async (t) => {
     if (skipIfNoDb()) {
-      t.skip("DATABASE_URL not configured");
+      t.skip(skipDbReason());
       return;
     }
     const a = await prisma.tenant.create({ data: { name: `a-${Date.now()}` } });
@@ -159,7 +169,7 @@ describe("hardening rbac and quarantine", () => {
 
   it("notification delivery dedupe is unique per endpoint", async (t) => {
     if (skipIfNoDb()) {
-      t.skip("DATABASE_URL not configured");
+      t.skip(skipDbReason());
       return;
     }
     const env = getEnv();

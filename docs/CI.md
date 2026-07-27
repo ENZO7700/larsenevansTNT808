@@ -66,3 +66,4 @@ pnpm agent:test
 - `allowBuilds` in `pnpm-workspace.yaml` allows required native/postinstall scripts (`prisma`, `sharp`, …) so install does not fail with `ERR_PNPM_IGNORED_BUILDS` (pnpm 11).
 - Agent lint skips `tests/fixtures/**` (intentionally invalid PHP such as `malformed.php`).
 - Prisma Client is generated from schema only — no migrate/push against a real database in CI.
+- `apps/web` hardening DB tests skip when `CI=true` unless `RUN_DB_TESTS=1` (dummy `DATABASE_URL` alone is not a live DB).
