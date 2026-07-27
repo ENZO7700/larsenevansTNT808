@@ -67,12 +67,37 @@ enum AgentJobType {
   scan
   quarantine_apply
   quarantine_restore
+  // Multi-source endpoint agents (S1+) — jobs still site-scoped until S1
+  source_scan
+  source_quarantine_apply
+  source_quarantine_restore
 }
 
 enum SiteOperationalMode {
   report_only
   normal
   maintenance
+}
+
+enum SourceKind {
+  icloud_drive
+}
+
+enum EndpointAgentType {
+  wordpress_php
+  macos_native
+  ios_native
+}
+
+enum IcloudSyncMode {
+  local_only
+  include_evicted_placeholders
+}
+
+enum IcloudPlatform {
+  macos
+  ios
+  ipados
 }
 
 enum QuarantineStatus {
@@ -94,6 +119,7 @@ model Tenant {
 
   users              User[]
   sites              Site[]
+  sources            Source[]
   scanJobs           ScanJob[]
   findings           Finding[]
   auditLogs          AuditLog[]
@@ -145,6 +171,44 @@ model Site {
   quarantineRecords QuarantineRecord[]
 
   @@index([tenantId])
+}
+
+/// Non-WordPress endpoints (iCloud Drive first). WP remains Site.
+model Source {
+  id                 String               @id @default(uuid()) @db.Uuid
+  tenantId           String               @db.Uuid
+  kind               SourceKind
+  name               String
+  operationalMode    SiteOperationalMode  @default(report_only)
+  agentType          EndpointAgentType
+  capabilities       String[]             @default([])
+  sourceSecretHash   String?
+  sourceSecretEnc    String?
+  agentVersion       String?
+  lastHeartbeatAt    DateTime?
+  pairingCodeHash    String?
+  pairingExpiresAt   DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  icloudProfile SourceIcloudProfile?
+
+  @@index([tenantId])
+  @@index([tenantId, kind])
+}
+
+model SourceIcloudProfile {
+  sourceId          String         @id @db.Uuid
+  deviceId          String
+  platform          IcloudPlatform @default(macos)
+  icloudAccountHash String?
+  roots             String[]
+  syncMode          IcloudSyncMode @default(local_only)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
 }
 
 model AgentNonce {

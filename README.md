@@ -14,7 +14,8 @@ Centrálne riadený bezpečnostný systém pre WordPress fleety.
 | Worker | `apps/worker` | BullMQ enrichment, threat-intel, Mistral triáž |
 | Contracts | `packages/contracts` | Zdieľané Zod schémy a typy |
 | WordPress agent | `agents/wordpress` | PHP 8.2+ plugin, scanner, WP-CLI |
-| Docs | `BLUEPRINT.md`, `PHASE1_SCANNER.md`, `THREAT_MODEL.md` | Produktový blueprint a threat model |
+| Docs | `BLUEPRINT.md`, `PHASE1_SCANNER.md`, `THREAT_MODEL.md`, `docs/BLUEPRINT_CLOUD_SOURCES.md` | Produktový blueprint, threat model, multi-source |
+
 
 ## Rýchly štart (dev)
 
@@ -78,6 +79,8 @@ pnpm docker:up      # full stack
 ```
 
 CI details (required checks, local parity): [`docs/CI.md`](docs/CI.md).
+
+Multi-source / iCloud blueprint: [`docs/BLUEPRINT_CLOUD_SOURCES.md`](docs/BLUEPRINT_CLOUD_SOURCES.md).
 
 ## Bezpečnostné invarianty (skrátene)
 
