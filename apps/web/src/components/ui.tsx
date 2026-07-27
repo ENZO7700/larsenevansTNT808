@@ -72,7 +72,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-2xl px-4 py-2 text-sm font-semibold motion-spring disabled:opacity-50",
+        "inline-flex min-h-11 touch-manipulation items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold motion-spring disabled:opacity-50",
         variants[variant],
         className,
       )}

@@ -82,8 +82,20 @@ export async function POST(req: NextRequest, { params }: Params) {
       targetType: "quarantine_record",
       targetId: record.id,
       requestId: requestIdFromHeaders(req.headers),
-      after: {
+      before: {
+        findingId: finding.id,
+        verdict: finding.verdict,
+        reviewState: finding.reviewState,
+        sha256: finding.sha256,
         relativePath: finding.relativePath,
+      },
+      after: {
+        quarantineRecordId: record.id,
+        agentJobId: agentJob.id,
+        status: "approved",
+        confirmCoreOrPlugin: Boolean(body.confirmCoreOrPlugin),
+        maintenanceWindowAck: Boolean(body.maintenanceWindowAck),
+        reasonLength: body.reason.length,
         expectedSha256: finding.sha256,
       },
     });

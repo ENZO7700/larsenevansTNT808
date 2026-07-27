@@ -35,15 +35,19 @@ cp .env.example .env
 ### 2. Infra
 
 ```bash
-docker compose up -d postgres redis
+docker compose up -d redis
+# Postgres: prefer Vercel Neon (DATABASE_URL + DATABASE_URL_UNPOOLED). Local Docker Postgres is optional.
 ```
 
 ### 3. Node packages
 
 ```bash
 pnpm install
-pnpm db:push
-pnpm dev
+pnpm --filter @leavs/contracts build
+pnpm db:migrate          # apply migrations (Neon / shared DB)
+# pnpm db:migrate:dev    # when creating new migrations locally
+# Avoid pnpm db:push on shared/staging Neon
+pnpm dev                 # web + worker
 ```
 
 - Web: http://localhost:3000  
@@ -72,12 +76,15 @@ pnpm build          # build all
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm e2e            # API E2E dev path (see docs/E2E.md)
 pnpm agent:lint
 pnpm agent:test
 pnpm docker:up      # full stack
 ```
 
-CI details (required checks, local parity): [`docs/CI.md`](docs/CI.md).
+CI details (required checks, local parity): [`docs/CI.md`](docs/CI.md).  
+E2E / manual checklist: [`docs/E2E.md`](docs/E2E.md).  
+Mobile / PWA install: [`docs/MOBILE.md`](docs/MOBILE.md).
 
 ## Bezpečnostné invarianty (skrátene)
 

@@ -28,22 +28,22 @@ export default async function HomePage() {
           Deterministic detection decides. AI explains. Humans approve remediation.
         </p>
 
-        <div className="mt-10 flex flex-wrap gap-3 animate-fade-up-delay">
+        <div className="mt-10 flex w-full flex-col gap-3 animate-fade-up-delay sm:w-auto sm:flex-row sm:flex-wrap">
           <Link
             href="/login"
-            className="rounded-2xl bg-[#00e5a0] px-5 py-2.5 text-sm font-semibold text-[#050507] shadow-[0_0_28px_-4px_rgba(0,229,160,0.5)] motion-spring hover:brightness-110 active:scale-[0.98]"
+            className="inline-flex min-h-11 touch-manipulation items-center justify-center rounded-2xl bg-[#00e5a0] px-5 py-3 text-base font-semibold text-[#050507] shadow-[0_0_28px_-4px_rgba(0,229,160,0.5)] motion-spring hover:brightness-110 active:scale-[0.98] sm:text-sm"
           >
             Operator login
           </Link>
           <Link
             href="/api/health"
-            className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-2.5 text-sm text-muted-foreground motion-spring hover:bg-white/[0.06] hover:text-foreground"
+            className="inline-flex min-h-11 touch-manipulation items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3 text-base text-muted-foreground motion-spring hover:bg-white/[0.06] hover:text-foreground sm:text-sm"
           >
             Health
           </Link>
         </div>
 
-        <ul className="mt-14 grid gap-3 text-sm text-steel sm:grid-cols-2">
+        <ul className="mt-14 grid gap-3 text-base text-steel sm:grid-cols-2 sm:text-sm">
           {[
             "Outbound-only WordPress agents (HMAC)",
             "Multi-tenant isolation + append-only audit",
@@ -58,6 +58,15 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+
+        <footer className="mt-16 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <Link href="/privacy" className="min-h-11 touch-manipulation inline-flex items-center hover:text-foreground">
+            Privacy
+          </Link>
+          <Link href="/terms" className="min-h-11 touch-manipulation inline-flex items-center hover:text-foreground">
+            Terms
+          </Link>
+        </footer>
       </div>
     </main>
   );

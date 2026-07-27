@@ -1,6 +1,7 @@
-import { requireSession } from "@/lib/auth";
+import { canAdmin, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { Card, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
+import { AuditClient } from "./audit-client";
 
 export default async function AuditPage() {
   const session = await requireSession();
@@ -14,26 +15,20 @@ export default async function AuditPage() {
     <div>
       <PageHeader
         title="Audit log"
-        description="Append-only trail. Secrets and full snippets are redacted."
+        description="Append-only trail. Secrets and full snippets are redacted. CSV export is owner/admin only."
       />
-      <div className="grid gap-2">
-        {logs.map((l) => (
-          <Card key={l.id} className="text-sm">
-            <div className="flex flex-wrap justify-between gap-2">
-              <span>
-                <span className="text-muted-foreground">{l.createdAt.toISOString()}</span>{" "}
-                · {l.actorType}
-                {l.actorId ? `:${l.actorId.slice(0, 8)}` : ""} ·{" "}
-                <span className="font-medium">{l.action}</span>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {l.targetType}
-                {l.targetId ? ` ${l.targetId.slice(0, 8)}` : ""}
-              </span>
-            </div>
-          </Card>
-        ))}
-      </div>
+      <AuditClient
+        canExport={canAdmin(session.role)}
+        initialLogs={logs.map((l) => ({
+          id: l.id,
+          createdAt: l.createdAt.toISOString(),
+          actorType: l.actorType,
+          actorId: l.actorId,
+          action: l.action,
+          targetType: l.targetType,
+          targetId: l.targetId,
+        }))}
+      />
     </div>
   );
 }

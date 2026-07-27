@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { canAdmin, canMutate, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { SiteActions } from "./site-actions";
@@ -31,7 +31,14 @@ export default async function SiteDetailPage({ params }: Props) {
       <PageHeader
         title={site.name}
         description={site.siteUrl || site.id}
-        actions={<SiteActions siteId={site.id} paired={!!site.siteSecretEnc} />}
+        actions={
+          <SiteActions
+            siteId={site.id}
+            paired={!!site.siteSecretEnc}
+            canAdmin={canAdmin(session.role)}
+            canMutate={canMutate(session.role)}
+          />
+        }
       />
 
       <div className="mb-6 grid gap-3 md:grid-cols-3">
