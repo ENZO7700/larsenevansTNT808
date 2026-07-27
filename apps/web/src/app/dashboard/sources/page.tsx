@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { canAdmin, requireSession } from "@/lib/auth";
+import { ADMIN_ROLES, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { CreateIcloudSourceForm } from "./create-icloud-source-form";
 
 export default async function SourcesPage() {
   const session = await requireSession();
+  const isAdmin = ADMIN_ROLES.includes(session.role);
   const [sites, sources] = await Promise.all([
     prisma.site.findMany({
       where: { tenantId: session.tenantId },
@@ -64,7 +65,7 @@ export default async function SourcesPage() {
           iCloud Drive
         </h2>
         <div className="mb-6">
-          <CreateIcloudSourceForm canAdmin={canAdmin(session.role)} />
+          <CreateIcloudSourceForm canAdmin={isAdmin} />
         </div>
         <div className="grid gap-3">
           {sources.length === 0 && (
