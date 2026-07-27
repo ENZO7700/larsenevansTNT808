@@ -84,6 +84,19 @@ export async function POST(req: NextRequest, { params }: Params) {
         data: { status: "completed", completedAt: new Date() },
       });
     }
+    if (nextStatus === "failed") {
+      const { enqueueNotification } = await import("@/lib/queue");
+      await enqueueNotification({
+        tenantId: auth.tenantId,
+        event: "scan_failed",
+        dedupeKey: `scan_failed:${scanJob.id}`,
+        resource: {
+          siteId: auth.siteId,
+          scanJobId: scanJob.id,
+          status: "failed",
+        },
+      });
+    }
   }
 
   return jsonOk({ accepted: true });

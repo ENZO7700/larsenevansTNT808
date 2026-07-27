@@ -107,6 +107,14 @@ export const MUTATION_ROLES: Role[] = ["owner", "admin", "analyst"];
 export const ADMIN_ROLES: Role[] = ["owner", "admin"];
 export const VIEW_ROLES: Role[] = ["owner", "admin", "analyst", "viewer", "readonly"];
 
+export function canMutate(role: Role): boolean {
+  return (MUTATION_ROLES as string[]).includes(role);
+}
+
+export function canAdmin(role: Role): boolean {
+  return (ADMIN_ROLES as string[]).includes(role);
+}
+
 /**
  * Ensures the configured seed operator exists.
  * Email is always stored lowercased. In development, if the seed user already

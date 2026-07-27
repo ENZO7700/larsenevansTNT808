@@ -1,0 +1,51 @@
+name: E2E (manual)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+# Requires repository secrets: DATABASE_URL, DATABASE_URL_UNPOOLED, SESSION_SECRET,
+# ENCRYPTION_MASTER_KEY, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD
+# Optional: REDIS_URL (enqueue is best-effort; enrichment runs inline in the harness)
+
+jobs:
+  e2e:
+    name: Dev path E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.8.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare
+        run: pnpm prepare:ci
+
+      - name: E2E
+        run: pnpm e2e
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          ENCRYPTION_MASTER_KEY: ${{ secrets.ENCRYPTION_MASTER_KEY }}
+          PUBLIC_BASE_URL: http://127.0.0.1:3100
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+          SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+          SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+          SEED_TENANT_NAME: ${{ secrets.SEED_TENANT_NAME }}
+          MISTRAL_API_KEY: ""
+          THREAT_INTEL_MODE: disabled
+          E2E_PORT: "3100"
+          NODE_ENV: development

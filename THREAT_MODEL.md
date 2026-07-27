@@ -43,7 +43,8 @@ instructions.
 | T08 | Secret leakage in logs or prompts | Credential compromise | Central redaction, structured logs, no raw headers, secret scanning in CI | Implemented |
 | T09 | Provider outage or malicious response | Missed enrichment or UI injection | Timeout, circuit breaker, cache, normalized schema, escape output, distinguish unchecked from clean | Implemented |
 | T10 | Queue poisoning or duplicate delivery | Incorrect state transitions | Validate payloads, authorize job ownership, idempotent consumers, PostgreSQL as source of truth | Implemented |
-| T11 | Compromised operator account | Unauthorized quarantine or restore | Strong authentication, RBAC, step-up approval for mutations, append-only audit | Implemented |
+| T11 | Compromised operator account | Unauthorized quarantine or restore | Strong authentication, RBAC (`viewer`/`readonly` cannot mutate), confirmation step-up for core/plugin/theme (checkboxes + reason — not MFA), append-only audit + CSV export for owner/admin | Implemented (verified by hardening tests) |
+| T16 | Notification webhook abuse / leakage | Secret or snippet egress; spam | Signed HMAC payloads, HTTPS-only webhooks, no snippets/secrets/PII in payload, dedupe keys, fail-closed email if unconfigured | Implemented |
 | T12 | Compromised dependency or build | Backdoored artifact | Lockfiles, pinned versions, CI checks, dependency review | Initial controls present |
 | T13 | Resource exhaustion by scan input | Site outage | Batch limits, checkpoints, archive limits, memory/time budgets, CLI-first execution | File count and size limits; batching present |
 | T14 | Stale or unsupported agent | False assurance | Heartbeat, minimum version policy, explicit scan_overdue and agent_offline states | Implemented |
@@ -73,6 +74,9 @@ instructions.
 - Return HTML/script content from a mocked provider.
 - Exhaust provider quota and stop Redis during an active job.
 - Attempt quarantine with a read-only operator and with an expired session.
+  Covered: role gate + `canMutate("readonly") === false` / nonce uniqueness /
+  double-confirmation contract / cross-tenant isolation / delivery dedupe in
+  `apps/web/src/lib/hardening.test.ts`.
 
 ## Review gates
 

@@ -4,11 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 
-export function CreateSiteForm() {
+export function CreateSiteForm({ canAdmin }: { canAdmin: boolean }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [siteUrl, setSiteUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  if (!canAdmin) {
+    return (
+      <p className="text-sm text-muted-foreground">Only owners and admins can create sites.</p>
+    );
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();

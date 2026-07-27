@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireSession } from "@/lib/auth";
+import { canAdmin, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { CreateSiteForm } from "./create-site-form";
@@ -18,7 +18,7 @@ export default async function SitesPage() {
         description="Pair WordPress agents with a one-time code. Secrets never appear in logs."
       />
       <div className="mb-8">
-        <CreateSiteForm />
+        <CreateSiteForm canAdmin={canAdmin(session.role)} />
       </div>
       <div className="grid gap-3">
         {sites.map((s) => (

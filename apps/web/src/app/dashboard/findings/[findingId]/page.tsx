@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { requireSession } from "@/lib/auth";
+import { canMutate, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { FindingActions } from "./finding-actions";
+import { QuarantineHistory } from "./quarantine-history";
 
 type Props = { params: Promise<{ findingId: string }> };
 
@@ -28,6 +29,7 @@ export default async function FindingDetailPage({ params }: Props) {
     uncertainties?: string[];
     needs_human_review?: boolean;
   } | null;
+  const mutate = canMutate(session.role);
 
   return (
     <div>
@@ -37,8 +39,10 @@ export default async function FindingDetailPage({ params }: Props) {
         actions={
           <FindingActions
             findingId={finding.id}
+            relativePath={finding.relativePath}
             operationalMode={finding.site.operationalMode}
             hasHash={!!finding.sha256}
+            canMutate={mutate}
           />
         }
       />
@@ -135,18 +139,18 @@ export default async function FindingDetailPage({ params }: Props) {
 
         <Card className="lg:col-span-2">
           <h2 className="mb-2 font-medium">Quarantine history</h2>
-          {finding.quarantineRecords.length === 0 ? (
-            <p className="text-sm text-muted-foreground">None</p>
-          ) : (
-            <ul className="text-sm">
-              {finding.quarantineRecords.map((q) => (
-                <li key={q.id} className="flex justify-between border-b border-border py-1">
-                  <span>{q.status}</span>
-                  <span className="text-muted-foreground">{q.createdAt.toISOString()}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <QuarantineHistory
+            siteId={finding.siteId}
+            canMutate={mutate}
+            records={finding.quarantineRecords.map((q) => ({
+              id: q.id,
+              status: q.status,
+              conflictNote: q.conflictNote,
+              expectedSha256: q.expectedSha256,
+              actualSha256: q.actualSha256,
+              createdAt: q.createdAt.toISOString(),
+            }))}
+          />
         </Card>
       </div>
     </div>

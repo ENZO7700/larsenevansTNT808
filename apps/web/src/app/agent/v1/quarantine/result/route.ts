@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authenticateAgentRequest } from "@/lib/agent-auth";
 import { prisma } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
+import { enqueueNotification } from "@/lib/queue";
 import { jsonError, jsonOk } from "@/lib/http";
 
 const Body = z.object({
@@ -52,7 +53,6 @@ export async function POST(req: NextRequest) {
   });
 
   if (body.status === "restored") {
-    // Auto rescan after restore
     const scanJob = await prisma.scanJob.create({
       data: {
         tenantId: auth.tenantId,
@@ -95,6 +95,22 @@ export async function POST(req: NextRequest) {
     targetId: record.id,
     metadata: { message: body.message },
   });
+
+  if (body.status === "applied" || body.status === "conflict") {
+    const event = body.status === "applied" ? "quarantine_applied" : "quarantine_conflict";
+    await enqueueNotification({
+      tenantId: auth.tenantId,
+      event,
+      dedupeKey: `${event}:${record.id}`,
+      resource: {
+        siteId: auth.siteId,
+        quarantineRecordId: record.id,
+        findingId: record.findingId,
+        relativePath: record.relativePath,
+        status: body.status,
+      },
+    });
+  }
 
   return jsonOk({ accepted: true });
 }

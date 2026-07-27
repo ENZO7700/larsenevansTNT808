@@ -75,7 +75,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3 text-foreground outline-none motion-spring placeholder:text-white/25 focus:border-[#00e5a0]/40 focus:ring-2 focus:ring-[#00e5a0]/20"
+                className="min-h-11 touch-manipulation rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3 text-base text-foreground outline-none motion-spring placeholder:text-white/25 focus:border-[#00e5a0]/40 focus:ring-2 focus:ring-[#00e5a0]/20"
                 autoComplete="username"
                 placeholder="you@company.com"
               />
@@ -87,7 +87,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3 text-foreground outline-none motion-spring placeholder:text-white/25 focus:border-[#00e5a0]/40 focus:ring-2 focus:ring-[#00e5a0]/20"
+                className="min-h-11 touch-manipulation rounded-2xl border border-white/[0.08] bg-black/40 px-4 py-3 text-base text-foreground outline-none motion-spring placeholder:text-white/25 focus:border-[#00e5a0]/40 focus:ring-2 focus:ring-[#00e5a0]/20"
                 autoComplete="current-password"
               />
             </label>
@@ -99,12 +99,20 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 rounded-2xl bg-[#00e5a0] px-4 py-3 text-sm font-semibold text-[#050507] shadow-[0_0_28px_-4px_rgba(0,229,160,0.5)] motion-spring hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+              className="mt-1 min-h-11 touch-manipulation rounded-2xl bg-[#00e5a0] px-4 py-3 text-base font-semibold text-[#050507] shadow-[0_0_28px_-4px_rgba(0,229,160,0.5)] motion-spring hover:brightness-110 active:scale-[0.98] disabled:opacity-50 sm:text-sm"
             >
               {loading ? "Signing in…" : "Sign in"}
             </button>
           </form>
         </div>
+        <p className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-sm text-muted-foreground">
+          <Link href="/privacy" className="min-h-11 touch-manipulation inline-flex items-center hover:text-foreground">
+            Privacy
+          </Link>
+          <Link href="/terms" className="min-h-11 touch-manipulation inline-flex items-center hover:text-foreground">
+            Terms
+          </Link>
+        </p>
       </div>
     </main>
   );

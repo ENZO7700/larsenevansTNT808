@@ -37,6 +37,8 @@
 
 html {
   color-scheme: dark;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -50,6 +52,12 @@ body {
     linear-gradient(180deg, #050507 0%, #0a0a0c 50%, #060608 100%);
   background-attachment: fixed;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  touch-action: manipulation;
+  font-size: 16px;
 }
 
 /* Carbon micro-texture (noise) */

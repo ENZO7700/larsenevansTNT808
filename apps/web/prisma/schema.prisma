@@ -102,6 +102,7 @@ model Tenant {
   providerCaches     ProviderCache[]
   quarantineRecords  QuarantineRecord[]
   agentJobs          AgentJob[]
+  notificationEndpoints NotificationEndpoint[]
 }
 
 model User {
@@ -355,4 +356,39 @@ model IdempotencyKey {
 
   @@unique([scope, key])
   @@index([expiresAt])
+}
+
+model NotificationEndpoint {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  kind      String
+  url       String?
+  emailTo   String?
+  secretEnc String
+  events    String[]
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant     Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([tenantId, enabled])
+}
+
+model NotificationDelivery {
+  id         String   @id @default(uuid()) @db.Uuid
+  endpointId String   @db.Uuid
+  dedupeKey  String
+  eventType  String
+  status     String   @default("queued")
+  attempts   Int      @default(0)
+  lastError  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  endpoint NotificationEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, dedupeKey])
+  @@index([status, createdAt])
 }

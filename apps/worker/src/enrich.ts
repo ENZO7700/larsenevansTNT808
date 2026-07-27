@@ -122,6 +122,37 @@ export async function enrichFinding(params: {
     },
   });
 
+  if (verdict === "high_risk" || verdict === "confirmed_malicious") {
+    const { Queue } = await import("bullmq");
+    const { Redis } = await import("ioredis");
+    const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+    try {
+      const q = new Queue("notifications", { connection: redis });
+      const dedupeKey = `finding_high_risk:${finding.id}:${verdict}`;
+      await q.add(
+        "notify",
+        {
+          tenantId: params.tenantId,
+          event: "finding_high_risk",
+          dedupeKey,
+          resource: {
+            siteId: finding.siteId,
+            findingId: finding.id,
+            scanJobId: params.scanJobId,
+            relativePath: finding.relativePath,
+            verdict,
+          },
+        },
+        { jobId: `notify-${dedupeKey}`.slice(0, 120) },
+      );
+      await q.close();
+    } catch (err) {
+      console.error("notify_enqueue_failed", err instanceof Error ? err.message : "unknown");
+    } finally {
+      redis.disconnect();
+    }
+  }
+
   const job = await prisma.scanJob.findUnique({ where: { id: params.scanJobId } });
   if (job && (job.status === "enriching" || job.status === "triaging")) {
     await prisma.scanJob.update({
